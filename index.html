@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sticker Store</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f5f5f5;
+}
+
+header{
+    background:#111;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.products{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    width:220px;
+    margin:15px;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+.card img{
+    width:100%;
+    border-radius:10px;
+}
+
+.price{
+    color:green;
+    font-weight:bold;
+    margin:10px 0;
+}
+
+button{
+    background:#111;
+    color:white;
+    padding:8px 12px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin:3px 0;
+}
+
+#cart{
+    position:fixed;
+    right:0;
+    top:0;
+    width:300px;
+    height:100%;
+    background:white;
+    box-shadow:-2px 0 10px rgba(0,0,0,0.2);
+    padding:20px;
+    overflow:auto;
+    display:none;
+}
+
+input{
+    width:100%;
+    padding:8px;
+    margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Sticker Store</h2>
+<button onclick="toggleCart()">Cart (<span id="cartCount">0</span>)</button>
+</header>
+
+<div class="products">
+
+<div class="card">
+<img src="https://via.placeholder.com/200x150">
+<h3>Car Sticker</h3>
+<p class="price">20 TND</p>
+<button onclick="addToCart('Car Sticker',20)">Add to Cart</button>
+</div>
+
+<div class="card">
+<img src="https://via.placeholder.com/200x150">
+<h3>Wall Sticker</h3>
+<p class="price">15 TND</p>
+<button onclick="addToCart('Wall Sticker',15)">Add to Cart</button>
+</div>
+
+</div>
+
+<div id="cart">
+<h3>Your Cart</h3>
+<div id="cartItems"></div>
+<p><strong>Total: <span id="total">0</span> TND</strong></p>
+
+<h4>Customer Information</h4>
+<input type="text" id="name" placeholder="Full Name" required>
+<input type="text" id="phone" placeholder="Phone Number" required>
+<input type="text" id="address" placeholder="Address" required>
+
+<button onclick="checkout()">Confirm Order</button>
+<button onclick="toggleCart()">Close</button>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(name, price){
+    cart.push({name, price});
+    updateCart();
+}
+
+function updateCart(){
+    let cartItems = document.getElementById("cartItems");
+    let total = 0;
+    cartItems.innerHTML = "";
+
+    cart.forEach((item, index) => {
+        total += item.price;
+        cartItems.innerHTML += `
+        <p>${item.name} - ${item.price} TND 
+        <button onclick="removeItem(${index})">X</button></p>
+        `;
+    });
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("cartCount").innerText = cart.length;
+}
+
+function removeItem(index){
+    cart.splice(index,1);
+    updateCart();
+}
+
+function toggleCart(){
+    let cartDiv = document.getElementById("cart");
+    cartDiv.style.display = cartDiv.style.display === "block" ? "none" : "block";
+}
+
+function checkout(){
+    if(cart.length === 0){
+        alert("Cart is empty");
+        return;
+    }
+
+    let name = document.getElementById("name").value;
+    let phone = document.getElementById("phone").value;
+    let address = document.getElementById("address").value;
+
+    if(name === "" || phone === "" || address === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    let orderDetails = "New Order:%0A";
+
+    cart.forEach(item => {
+        orderDetails += `${item.name} - ${item.price} TND%0A`;
+    });
+
+    orderDetails += `%0ATotal: ${document.getElementById("total").innerText} TND%0A`;
+    orderDetails += `Name: ${name}%0A`;
+    orderDetails += `Phone: ${phone}%0A`;
+    orderDetails += `Address: ${address}`;
+
+    window.open(`https://wa.me/21699588830?text=${orderDetails}`);
+}
+</script>
+
+</body>
+</html>
